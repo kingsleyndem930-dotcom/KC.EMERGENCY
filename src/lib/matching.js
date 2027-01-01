@@ -68,7 +68,11 @@ export function matchAgencies({
             )
           : null;
 
+      const isNationwide =
+        !agency.state || agency.state.toLowerCase() === 'nationwide';
+
       const servesState =
+        !isNationwide &&
         normalizedState &&
         agency.state &&
         (agency.state.toLowerCase() === normalizedState ||
@@ -76,22 +80,36 @@ export function matchAgencies({
             agency.state.toLowerCase().includes('abuja')));
 
       const servesLga =
+        !isNationwide &&
         normalizedLga &&
         (agency.lga.toLowerCase().includes(normalizedLga) ||
           (agency.serviceArea || []).some((area) =>
             area.toLowerCase().includes(normalizedLga)
           ));
 
+      // Strongly prefer LOCAL units handling the exact problem over nationwide head offices
       let score = statusScore[agency.verificationStatus] ?? 0;
-      if (servesState) score += 30;
-      if (servesLga) score += 50;
+      if (!isNationwide && (servesState || servesLga || (distanceKm !== null && distanceKm <= 50))) {
+        score += 120; // Local station priority
+      }
+      if (servesLga) score += 80;
+      if (servesState) score += 40;
       if (distanceKm !== null) {
-        score += Math.max(0, 40 - distanceKm);
+        score += Math.max(0, 60 - distanceKm);
+      }
+      if (isNationwide) {
+        score -= 20; // Keep nationwide head offices as fallback when local units exist
       }
 
       return {
         ...agency,
         distanceKm,
+        isNationwide,
+        matchTier: servesLga
+          ? 'Local Unit (Exact Area)'
+          : servesState || (distanceKm !== null && distanceKm <= 50)
+            ? 'Nearby State/Regional Unit'
+            : 'Nationwide Fallback',
         servesState: Boolean(servesState),
         servesLga: Boolean(servesLga),
         matchScore: score,

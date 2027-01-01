@@ -33,11 +33,24 @@ export default function AgencyCard({ agency }) {
           <h3 className="text-lg font-bold text-brand-900">{agency.name}</h3>
           <p className="text-sm font-medium text-brand-500">{agency.agencyType}</p>
         </div>
-        <span
-          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${status.className}`}
-        >
-          {status.label}
-        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {agency.matchTier && (
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                agency.matchTier.startsWith('Local')
+                  ? 'border-brand-700 bg-brand-50 text-brand-700'
+                  : 'border-slate-200 bg-slate-50 text-slate-600'
+              }`}
+            >
+              {agency.matchTier}
+            </span>
+          )}
+          <span
+            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${status.className}`}
+          >
+            {status.label}
+          </span>
+        </div>
       </div>
 
       <p className="mt-3 text-sm text-slate-700">{agency.description}</p>
