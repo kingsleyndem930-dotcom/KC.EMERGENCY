@@ -364,8 +364,22 @@ export default function HomePage() {
 
           {results.length === 0 ? (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950">
-              No matching agency records were found for this selection. Please try
-              broadening your area or selecting another category.
+              <p className="font-bold">
+                No verified local agency record found for{' '}
+                {selectedLga || classification.detectedLga || 'this exact area'}.
+              </p>
+              <p className="mt-1.5">
+                We did not list distant nationwide head offices as if they were
+                inside your area. Add verified local stations (such as police
+                divisions, fire stations, and hospitals) for this LGA/city to
+                Supabase so they appear here.
+              </p>
+              <a
+                href="tel:112"
+                className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emergency-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emergency-700"
+              >
+                Emergency Fallback: Call 112 (Toll-Free)
+              </a>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4">

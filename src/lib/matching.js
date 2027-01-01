@@ -39,6 +39,7 @@ export function matchAgencies({
   state = '',
   lga = '',
   coords = null,
+  strictLocal = true,
 }) {
   const normalizedState = String(state || '').trim().toLowerCase();
   const normalizedLga = String(lga || '').trim().toLowerCase();
@@ -51,7 +52,7 @@ export function matchAgencies({
     suspended: -1000,
   };
 
-  return agencies
+  const candidates = agencies
     .filter((agency) => agency.verificationStatus !== 'suspended')
     .filter((agency) => {
       if (!categoryId || categoryId === 'other') return true;
@@ -87,10 +88,9 @@ export function matchAgencies({
             area.toLowerCase().includes(normalizedLga)
           ));
 
-      // Strongly prefer LOCAL units handling the exact problem over nationwide head offices
       let score = statusScore[agency.verificationStatus] ?? 0;
-      if (!isNationwide && (servesState || servesLga || (distanceKm !== null && distanceKm <= 50))) {
-        score += 120; // Local station priority
+      if (!isNationwide && (servesState || servesLga || (distanceKm !== null && distanceKm <= 20))) {
+        score += 120;
       }
       if (servesLga) score += 80;
       if (servesState) score += 40;
@@ -98,7 +98,7 @@ export function matchAgencies({
         score += Math.max(0, 60 - distanceKm);
       }
       if (isNationwide) {
-        score -= 20; // Keep nationwide head offices as fallback when local units exist
+        score -= 20;
       }
 
       return {
@@ -107,7 +107,7 @@ export function matchAgencies({
         isNationwide,
         matchTier: servesLga
           ? 'Local Unit (Exact Area)'
-          : servesState || (distanceKm !== null && distanceKm <= 50)
+          : servesState || (distanceKm !== null && distanceKm <= 20)
             ? 'Nearby State/Regional Unit'
             : 'Nationwide Fallback',
         servesState: Boolean(servesState),
@@ -116,4 +116,13 @@ export function matchAgencies({
       };
     })
     .sort((a, b) => b.matchScore - a.matchScore);
+
+  // If the user gave a specific LGA/area (e.g. "Yaba"), return ONLY local units in that area
+  if (strictLocal && normalizedLga) {
+    return candidates.filter(
+      (a) => a.servesLga || (a.distanceKm !== null && a.distanceKm <= 20)
+    );
+  }
+
+  return candidates;
 }
