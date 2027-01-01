@@ -149,17 +149,66 @@ export default function HomePage() {
                     onClick={() =>
                       setSelectedCategory(isSelected ? '' : category.id)
                     }
-                    className={`min-h-[48px] rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition ${
+                    className={`min-h-[64px] rounded-xl border px-3 py-2.5 text-left transition ${
                       isSelected
                         ? 'border-emergency-600 bg-emergency-50 text-emergency-800 ring-1 ring-emergency-600'
                         : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-brand-500 hover:bg-white'
                     }`}
                   >
-                    {category.shortLabel}
+                    <span className="block text-sm font-semibold">
+                      {category.shortLabel}
+                    </span>
+                    <span
+                      className={`mt-0.5 block text-[11px] leading-snug ${
+                        isSelected ? 'text-emergency-700' : 'text-slate-500'
+                      }`}
+                    >
+                      {category.agencyTypes.join(' • ')}
+                    </span>
                   </button>
                 );
               })}
             </div>
+
+            {selectedCategory && (() => {
+              const activeCat = EMERGENCY_CATEGORIES.find(
+                (c) => c.id === selectedCategory
+              );
+              if (!activeCat) return null;
+              const previewAgencies = matchAgencies({
+                agencies: SAMPLE_AGENCIES,
+                categoryId: activeCat.id,
+                state: selectedState,
+                lga: selectedLga,
+                coords,
+              });
+              return (
+                <div className="mt-4 rounded-xl border border-brand-100 bg-brand-50 p-4">
+                  <p className="text-sm font-bold text-brand-900">
+                    Responding agencies for {activeCat.label}:
+                  </p>
+                  <p className="mt-1 text-xs text-slate-700">
+                    {activeCat.agencyTypes.join(', ')}
+                  </p>
+                  <ul className="mt-2.5 space-y-1 text-xs text-slate-800">
+                    {previewAgencies.length > 0 ? (
+                      previewAgencies.map((agency) => (
+                        <li key={agency.id} className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold">{agency.name}</span>
+                          <span className="text-slate-500">
+                            ({agency.agencyType} — {agency.lga}, {agency.state})
+                          </span>
+                        </li>
+                      ))
+                    ) : (
+                      <li className="text-amber-900">
+                        No sample agency record matches this category yet.
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              );
+            })()}
           </div>
 
           <div>
